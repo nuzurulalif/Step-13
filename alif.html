@@ -1,330 +1,478 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kuis Kanji Interaktif</title>
-    <!-- Tailwind CSS CDN Fallback & Standard Stylesheet -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css">
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap');
-        
-        body { 
-            font-family: 'Plus Jakarta Sans', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background-color: #0f172a;
-            color: #f8fafc;
-        }
-        .font-jp { 
-            font-family: 'Noto Sans JP', 'Hiragino Sans', 'Meiryo', sans-serif; 
-        }
-        .backdrop-blur {
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kuis Interaktif Kanji Jepang</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Noto+Sans+JP:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --bg-gradient: linear-gradient(135deg, #f8fafc 0%, #e0e7ff 100%);
+      --card-bg: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --correct: #10b981;
+      --correct-bg: #ecfdf5;
+      --wrong: #ef4444;
+      --wrong-bg: #fef2f2;
+      --radius: 16px;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg-gradient);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      color: var(--text-main);
+    }
+
+    .quiz-container {
+      background: var(--card-bg);
+      width: 100%;
+      max-width: 680px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 32px;
+      position: relative;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .app-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .score-badge {
+      font-size: 0.9rem;
+      font-weight: 600;
+      background: #eef2ff;
+      color: var(--primary);
+      padding: 6px 14px;
+      border-radius: 20px;
+    }
+
+    .progress-bar-container {
+      width: 100%;
+      height: 8px;
+      background-color: var(--border-color);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background-color: var(--primary);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .kanji-card {
+      text-align: center;
+      padding: 24px;
+      background: #f8fafc;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      margin-bottom: 24px;
+    }
+
+    .kanji-display {
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 4.5rem;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.2;
+    }
+
+    .kanji-subtext {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-top: 8px;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 480px) {
+      .options-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .option-btn {
+      background: #fff;
+      border: 2px solid var(--border-color);
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 1.1rem;
+      font-family: 'Noto Sans JP', sans-serif;
+      font-weight: 500;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: center;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: #eef2ff;
+    }
+
+    .option-btn.correct {
+      background: var(--correct-bg) !important;
+      border-color: var(--correct) !important;
+      color: var(--correct) !important;
+      font-weight: 700;
+    }
+
+    .option-btn.wrong {
+      background: var(--wrong-bg) !important;
+      border-color: var(--wrong) !important;
+      color: var(--wrong) !important;
+      font-weight: 700;
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .feedback-box {
+      background: #f8fafc;
+      border-left: 4px solid var(--primary);
+      padding: 16px 20px;
+      border-radius: 8px;
+      margin-bottom: 24px;
+      display: none;
+    }
+
+    .feedback-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .feedback-title.correct { color: var(--correct); }
+    .feedback-title.wrong { color: var(--wrong); }
+
+    .sentence-jp {
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 1.05rem;
+      margin-top: 8px;
+      color: #0f172a;
+    }
+
+    .sentence-romaji {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-style: italic;
+      margin-bottom: 4px;
+    }
+
+    .sentence-id {
+      font-size: 0.95rem;
+      color: #334155;
+    }
+
+    .action-btn {
+      width: 100%;
+      padding: 14px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease;
+      display: none;
+    }
+
+    .action-btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .result-screen {
+      text-align: center;
+      display: none;
+    }
+
+    .score-circle {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: #eef2ff;
+      color: var(--primary);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      margin: 20px auto;
+    }
+
+    .score-circle .number {
+      font-size: 2rem;
+      font-weight: 700;
+    }
+
+    .score-circle .percentage {
+      font-size: 0.9rem;
+    }
+  </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between selection:bg-indigo-500 selection:text-white">
+<body>
 
-    <header class="border-b border-slate-800 bg-slate-950/50 backdrop-blur sticky top-0 z-40">
-        <div class="max-w-3xl mx-auto px-4 py-4 flex justify-between items-center">
-            <div class="flex items-center space-x-3">
-                <div class="bg-indigo-600 text-white font-bold px-3 py-1.5 rounded-lg text-xl shadow-lg shadow-indigo-500/30">漢</div>
-                <h1 class="font-bold text-lg text-slate-100">Kuis Kanji Interaktif</h1>
-            </div>
-            <div id="quiz-stats" class="hidden items-center space-x-4">
-                <div class="bg-slate-800 px-3 py-1.5 rounded-lg text-sm font-semibold border border-slate-700">
-                    Skor: <span id="score-display" class="text-indigo-400">0</span>
-                </div>
-                <div class="bg-slate-800 px-3 py-1.5 rounded-lg text-sm font-semibold border border-slate-700">
-                    <span id="current-q">1</span>/<span id="total-q">41</span>
-                </div>
-            </div>
-        </div>
-    </header>
+  <div class="quiz-container">
+    <div id="quiz-view">
+      <div class="header">
+        <span class="app-title">Kanji Master N5-N4</span>
+        <span class="score-badge" id="question-count">Soal 1 / 41</span>
+      </div>
 
-    <main class="max-w-3xl mx-auto px-4 py-8 w-full flex-grow flex flex-col justify-center">
+      <div class="progress-bar-container">
+        <div class="progress-bar" id="progress-bar"></div>
+      </div>
 
-        <!-- START CARD -->
-        <div id="start-card" class="bg-slate-800/80 backdrop-blur border border-slate-700/60 rounded-2xl p-6 md:p-8 text-center shadow-xl">
-            <div class="inline-flex p-4 bg-indigo-500/10 rounded-full text-indigo-400 mb-4 border border-indigo-500/20">
-                <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
-            </div>
-            <h2 class="text-2xl font-bold mb-2 text-white">Latihan Kanji N5-N4</h2>
-            <p class="text-slate-400 mb-6 max-w-md mx-auto text-sm leading-relaxed">
-                Uji pemahaman Anda pada 41 kosakata Kanji. Setiap pilihan jawaban menyertakan Hiragana & Romaji secara konsisten.
-            </p>
-            <button id="start-btn" class="w-full sm:w-auto px-8 py-3.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl transition duration-200 shadow-lg shadow-indigo-600/30">
-                Mulai Kuis Sekarang
-            </button>
-        </div>
+      <div class="kanji-card">
+        <div class="kanji-display" id="kanji-target">色</div>
+        <div class="kanji-subtext" id="kanji-hint">Pilihlah cara baca Hiragana yang benar</div>
+      </div>
 
-        <!-- QUIZ CARD -->
-        <div id="quiz-card" class="hidden space-y-6">
-            <div class="w-full bg-slate-800 rounded-full h-2.5 overflow-hidden">
-                <div id="progress-bar" class="bg-indigo-500 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
-            </div>
+      <div class="options-grid" id="options-container"></div>
 
-            <div class="bg-slate-800/80 backdrop-blur border border-slate-700/60 rounded-2xl p-6 md:p-8 text-center shadow-xl">
-                <span class="inline-block text-xs font-semibold px-3 py-1 bg-indigo-500/10 text-indigo-400 rounded-full border border-indigo-500/20 mb-4">Soal Kanji</span>
-                <div id="question-text" class="font-jp text-5xl md:text-6xl font-bold text-slate-100 mb-4 tracking-wide">--</div>
-                <p class="text-slate-400 text-sm">Pilihlah arti dan bacaan yang tepat untuk Kanji di atas:</p>
-            </div>
+      <div class="feedback-box" id="feedback-box">
+        <div class="feedback-title" id="feedback-title">Jawaban Benar!</div>
+        <div id="feedback-detail"></div>
+      </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5" id="options-container">
-                <!-- Pilihan jawaban diisi oleh JavaScript -->
-            </div>
-        </div>
-
-        <!-- RESULT CARD -->
-        <div id="result-card" class="hidden bg-slate-800/80 backdrop-blur border border-slate-700/60 rounded-2xl p-6 md:p-8 text-center shadow-xl">
-            <h2 class="text-2xl font-bold mb-2 text-white">Kuis Selesai! 🎉</h2>
-            <p class="text-slate-400 mb-6 text-sm">Berikut ringkasan hasil latihan Anda hari ini:</p>
-
-            <div class="grid grid-cols-2 gap-4 mb-6">
-                <div class="bg-slate-900/60 border border-slate-700 p-4 rounded-xl">
-                    <div class="text-xs text-slate-400 font-medium">Total Skor</div>
-                    <div id="final-score" class="text-3xl font-extrabold text-indigo-400 mt-1">0 / 0</div>
-                </div>
-                <div class="bg-slate-900/60 border border-slate-700 p-4 rounded-xl">
-                    <div class="text-xs text-slate-400 font-medium">Akurasi</div>
-                    <div id="final-acc" class="text-3xl font-extrabold text-emerald-400 mt-1">0%</div>
-                </div>
-            </div>
-
-            <button id="restart-btn" class="w-full sm:w-auto px-8 py-3.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl transition duration-200 shadow-lg shadow-indigo-600/30">
-                Coba Lagi
-            </button>
-        </div>
-
-    </main>
-
-    <!-- MODAL POP-UP -->
-    <div id="explanation-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur flex items-center justify-center p-4 transition-opacity">
-        <div class="bg-slate-800 border border-slate-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-5">
-            <div id="modal-header" class="flex items-center space-x-3 p-3 rounded-xl">
-                <div id="modal-icon" class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-lg"></div>
-                <h3 id="modal-title" class="text-lg font-bold"></h3>
-            </div>
-
-            <div class="space-y-4 text-left">
-                <div>
-                    <h4 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Kanji & Bacaan</h4>
-                    <div class="bg-slate-900/70 p-3 rounded-xl border border-slate-700/50 flex items-center justify-between">
-                        <span id="modal-kanji" class="font-jp text-3xl font-bold text-white"></span>
-                        <div class="text-right">
-                            <span id="modal-reading" class="font-jp text-lg text-indigo-300 font-semibold block"></span>
-                            <span id="modal-meaning" class="text-sm text-slate-300"></span>
-                        </div>
-                    </div>
-                </div>
-
-                <div>
-                    <h4 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Penjelasan Detail</h4>
-                    <p id="modal-explanation" class="text-slate-300 text-sm leading-relaxed bg-slate-900/40 p-3 rounded-xl border border-slate-700/30"></p>
-                </div>
-
-                <div>
-                    <h4 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Contoh Kalimat</h4>
-                    <div class="bg-slate-900/70 p-3.5 rounded-xl border border-slate-700/50 space-y-1">
-                        <p id="modal-example-jp" class="font-jp text-emerald-400 text-base font-medium"></p>
-                        <p id="modal-example-id" class="text-slate-300 text-xs italic"></p>
-                    </div>
-                </div>
-            </div>
-
-            <button id="next-btn" class="w-full py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl transition duration-200">
-                Lanjut ke Soal Berikutnya
-            </button>
-        </div>
+      <button class="action-btn" id="next-btn" onclick="nextQuestion()">Soal Selanjutnya</button>
     </div>
 
-    <script>
-        const vocabularyList = [
-            { kanji: "色", hiragana: "いろ", romaji: "iro", meaning: "Warna", explanation: "Kanji 色 bermakna warna secara umum.", exampleJp: "この色が一番好きです。", exampleId: "Saya paling suka warna ini." },
-            { kanji: "赤", hiragana: "あか", romaji: "aka", meaning: "Merah", explanation: "Kanji 赤 menggambarkan warna merah.", exampleJp: "赤いりんごを買いました。", exampleId: "Saya membeli apel merah." },
-            { kanji: "青", hiragana: "あお", romaji: "ao", meaning: "Biru", explanation: "Kanji 青 mengindikasikan warna biru atau hijau muda pada beberapa istilah.", exampleJp: "空が青くてきれいだ。", exampleId: "Langitnya biru dan indah." },
-            { kanji: "黒", hiragana: "くろ", romaji: "kuro", meaning: "Hitam", explanation: "Kanji 黒 menyatakan warna hitam.", exampleJp: "黒い靴をはいています。", exampleId: "Saya memakai sepatu hitam." },
-            { kanji: "白", hiragana: "しろ", romaji: "shiro", meaning: "Putih", explanation: "Kanji 白 menyatakan warna putih.", exampleJp: "白いシャツを着ます。", exampleId: "Saya memakai kemeja putih." },
-            { kanji: "女性", hiragana: "じょせい", romaji: "josei", meaning: "Perempuan / Wanita", explanation: "Gabungan 女 (wanita) dan 性 (sifat/gender) membentuk kata formal untuk wanita.", exampleJp: "あの女性は先生です。", exampleId: "Wanita itu adalah seorang guru." },
-            { kanji: "男性", hiragana: "だんせい", romaji: "dansei", meaning: "Laki-laki / Pria", explanation: "Gabungan 男 (pria) dan 性 (sifat/gender) membentuk kata formal untuk pria.", exampleJp: "親切な男性に助けられた。", exampleId: "Saya ditolong oleh seorang pria yang baik hati." },
-            { kanji: "急に", hiragana: "きゅうに", romaji: "kyuu ni", meaning: "Tiba-tiba", explanation: "Keterangan waktu yang menunjukkan kejadian mendadak atau tak terduga.", exampleJp: "急に雨が降り出しました。", exampleId: "Tiba-tiba hujan mulai turun." },
-            { kanji: "営業する", hiragana: "えいぎょうする", romaji: "eigyou suru", meaning: "Buka / Beroperasi (bisnis)", explanation: "Digunakan untuk mengindikasikan tempat usaha/toko sedang beroperasi.", exampleJp: "この店は夜10時まで営業しています。", exampleId: "Toko ini beroperasi hingga jam 10 malam." },
-            { kanji: "案内する", hiragana: "あんないする", romaji: "annai suru", meaning: "Memandu / Mengantar", explanation: "Kata kerja untuk memberi petunjuk arah atau mendampingi kunjungan.", exampleJp: "市内を案内してくれました。", exampleId: "Dia memandu saya keliling kota." },
-            { kanji: "商品", hiragana: "しょうひん", romaji: "shouhin", meaning: "Produk / Barang dagangan", explanation: "Merujuk pada barang dagangan yang dijual di toko atau pasar.", exampleJp: "新しい商品を注文した。", exampleId: "Saya memesan produk baru." },
-            { kanji: "値段", hiragana: "ねだん", romaji: "nedan", meaning: "Harga", explanation: "Menyatakan besaran nilai uang yang harus dibayar untuk suatu barang.", exampleJp: "この服の値段はいくらですか。", exampleId: "Berapa harga baju ini?" },
-            { kanji: "価格", hiragana: "かかく", romaji: "kakaku", meaning: "Harga", explanation: "Istilah formal untuk harga atau nilai ekonomis dari barang/jasa.", exampleJp: "価格が高くなりました。", exampleId: "Harganya sudah menjadi mahal." },
-            { kanji: "消費税", hiragana: "しょうひぜい", romaji: "shouhizei", meaning: "Pajak konsumsi (PPN)", explanation: "Pajak yang dikenakan atas barang dan jasa yang dikonsumsi.", exampleJp: "消費税込みの金額です。", exampleId: "Jumlah tersebut sudah termasuk pajak konsumsi." },
-            { kanji: "税別", hiragana: "ぜいべつ", romaji: "zeibetsu", meaning: "Belum termasuk pajak", explanation: "Istilah harga yang belum dihitung dengan pajak konsumsi.", exampleJp: "表示価格は税別です。", exampleId: "Harga yang ditampilkan belum termasuk pajak." },
-            { kanji: "店員", hiragana: "てんいん", romaji: "ten'in", meaning: "Pegawai toko / Pelayan", explanation: "Staf atau karyawan yang bekerja melayani pelanggan di toko.", exampleJp: "店員に質問をしました。", exampleId: "Saya mengajukan pertanyaan kepada pegawai toko." },
-            { kanji: "親切（な）", hiragana: "しんせつ（な）", romaji: "shinsetsu (na)", meaning: "Ramah / Baik hati", explanation: "Kata sifat-na untuk menggambarkan sikap yang peduli dan bersahabat.", exampleJp: "彼はとても親切な人です。", exampleId: "Dia adalah orang yang sangat ramah." },
-            { kanji: "重い", hiragana: "おもい", romaji: "omoi", meaning: "Berat", explanation: "Kata sifat-i yang menyatakan bobot benda yang besar.", exampleJp: "この荷物はとても重いです。", exampleId: "Bagasi/barang ini sangat berat." },
-            { kanji: "軽い", hiragana: "かるい", romaji: "karui", meaning: "Ringan", explanation: "Kata sifat-i yang menyatakan bobot benda yang sedikit/ringan.", exampleJp: "新しいパソコンは軽いです。", exampleId: "Komputer baru itu ringan." },
-            { kanji: "変わる", hiragana: "かわる", romaji: "kawaru", meaning: "Berubah / Berganti", explanation: "Kata kerja yang menunjukkan kondisi beralih dari satu keadaan ke keadaan lain.", exampleJp: "信号が赤から青に変わった。", exampleId: "Lampu lalu lintas berubah dari merah ke biru." },
-            { kanji: "市", hiragana: "し", romaji: "shi", meaning: "Kota", explanation: "Unit administratif wilayah tingkat kota (city).", exampleJp: "私は横浜市に住んでいます。", exampleId: "Saya tinggal di kota Yokohama." },
-            { kanji: "料金", hiragana: "りょうきん", romaji: "ryoukin", meaning: "Biaya / Tarif", explanation: "Uang yang dibayarkan atas penggunaan layanan atau fasilitas tertentu.", exampleJp: "バスの料金を払います。", exampleId: "Saya membayar tarif bus." },
-            { kanji: "図書館", hiragana: "としょかん", romaji: "toshokan", meaning: "Perpustakaan", explanation: "Fasilitas gedung tempat menyimpan dan meminjamkan koleksi buku.", exampleJp: "図書館で本を借りました。", exampleId: "Saya meminjam buku di perpustakaan." },
-            { kanji: "道具", hiragana: "どうぐ", romaji: "dougu", meaning: "Alat / Perlengkapan", explanation: "Peralatan atau perkakas yang digunakan untuk melakukan pekerjaan.", exampleJp: "作業に必要な道具をそろえる。", exampleId: "Menyiapkan alat yang diperlukan untuk pekerjaan." },
-            { kanji: "～点", hiragana: "～てん", romaji: "~ten", meaning: "Point / Nilai / Skor", explanation: "Akhiran hitungan untuk poin, skor nilai, atau satuan barang tertentu.", exampleJp: "テストで100点を取った。", exampleId: "Saya dapat nilai 100 saat ujian." },
-            { kanji: "必要（な）", hiragana: "ひつよう（な）", romaji: "hitsuyou (na)", meaning: "Perlu / Membutuhkan", explanation: "Sesuatu yang penting dan harus ada.", exampleJp: "パスポートが必要です。", exampleId: "Paspor diperlukan." },
-            { kanji: "借りる", hiragana: "かりる", romaji: "kariru", meaning: "Meminjam", explanation: "Menerima barang/uang dari orang lain untuk digunakan sementara.", exampleJp: "友達からペンを借りた。", exampleId: "Saya meminjam pulpen dari teman." },
-            { kanji: "返す", hiragana: "かえす", romaji: "kaesu", meaning: "Mengembalikan", explanation: "Serah terima barang/uang kembali kepada pemilik semula.", exampleJp: "明日本を返します。", exampleId: "Saya akan mengembalikan buku besok." },
-            { kanji: "開く", hiragana: "あく", romaji: "aku", meaning: "Terbuka / Buka", explanation: "Kata kerja intransitif untuk pintu/toko yang dalam keadaan terbuka.", exampleJp: "ドアが開きます。", exampleId: "Pintunya terbuka." },
-            { kanji: "閉まる", hiragana: "しまる", romaji: "shimaru", meaning: "Tertutup / Tutup", explanation: "Kata kerja intransitif untuk posisi pintu/toko yang menutup.", exampleJp: "店は午後8時に閉まります。", exampleId: "Toko tutup pada pukul 8 malam." },
-            { kanji: "利用する", hiragana: "りようする", romaji: "riyou suru", meaning: "Menggunakan / Memanfaatkan", explanation: "Memanfaatkan fasilitas, layanan, atau kesempatan yang ada.", exampleJp: "電車のサービスを利用する。", exampleId: "Menggunakan layanan kereta api." },
-            { kanji: "外国", hiragana: "がいこく", romaji: "gaikoku", meaning: "Luar negeri", explanation: "Negara asing di luar wilayah negara sendiri.", exampleJp: "将来、外国に行きたいです。", exampleId: "Saya ingin pergi ke luar negeri di masa depan." },
-            { kanji: "情報", hiragana: "じょうほう", romaji: "jouhou", meaning: "Informasi", explanation: "Keterangan, data, atau kabar mengenai suatu hal.", exampleJp: "ネットで情報を集めます。", exampleId: "Saya mengumpulkan informasi di internet." },
-            { kanji: "相談", hiragana: "そうだん", romaji: "soudan", meaning: "Konsultasi / Diskusi", explanation: "Membicarakan sesuatu dengan orang lain untuk meminta saran.", exampleJp: "困ったときは先生に相談します。", exampleId: "Saat ada masalah, saya berkonsultasi dengan guru." },
-            { kanji: "質問", hiragana: "しつもん", romaji: "shitsumon", meaning: "Pertanyaan", explanation: "Hal yang ditanyakan untuk mencari kejelasan atau jawaban.", exampleJp: "質問がありますか。", exampleId: "Apakah ada pertanyaan?" },
-            { kanji: "窓口", hiragana: "まどぐち", romaji: "madoguchi", meaning: "Loket / Tempat pelayanan", explanation: "Tempat layanan langsung di bank, stasiun, atau kantor publik.", exampleJp: "窓口でチケットを買った。", exampleId: "Saya membeli tiket di loket." },
-            { kanji: "郵便局", hiragana: "ゆうびんきょく", romaji: "yuubinkyoku", meaning: "Kantor pos", explanation: "Lembaga penyedia layanan pengiriman surat dan barang.", exampleJp: "郵便局で切手を買いましょう。", exampleId: "Mari beli prangko di kantor pos." },
-            { kanji: "近所", hiragana: "きんじょ", romaji: "kinjo", meaning: "Lingkungan sekitar / Tetangga", explanation: "Area di sekitar tempat tinggal.", exampleJp: "近所の公園を散歩する。", exampleId: "Berjalan-jalan di taman lingkungan sekitar." },
-            { kanji: "自動", hiragana: "じどう", romaji: "jidou", meaning: "Otomatis", explanation: "Bekerja atau bergerak dengan sendirinya tanpa dorongan manual.", exampleJp: "自動ドアが開いた。", exampleId: "Pintu otomatisnya terbuka." },
-            { kanji: "洗う", hiragana: "あらう", romaji: "arau", meaning: "Mencuci", explanation: "Membersihkan sesuatu menggunakan air atau sabun.", exampleJp: "ご飯の前に手を洗います。", exampleId: "Saya mencuci tangan sebelum makan." },
-            { kanji: "入力する", hiragana: "にゅうりょくする", romaji: "nyuuryoku suru", meaning: "Menginput / Memasukkan data", explanation: "Proses memasukkan informasi ke dalam sistem atau komputer.", exampleJp: "ここにパスワードを入力してください。", exampleId: "Silakan masukkan kata sandi di sini." }
-        ];
+    <div class="result-screen" id="result-view">
+      <h2>Kuis Selesai!</h2>
+      <p style="color: var(--text-muted); margin-top: 6px;">Berikut adalah hasil latihan Anda:</p>
+      
+      <div class="score-circle">
+        <div class="number" id="final-score">0/41</div>
+        <div class="percentage" id="final-percentage">0%</div>
+      </div>
 
-        let questions = [];
-        let currentIndex = 0;
-        let score = 0;
+      <p id="result-message" style="margin-bottom: 24px; font-weight: 500;"></p>
 
-        const startCard = document.getElementById("start-card");
-        const quizCard = document.getElementById("quiz-card");
-        const resultCard = document.getElementById("result-card");
-        const quizStats = document.getElementById("quiz-stats");
+      <button class="action-btn" style="display: block;" onclick="restartQuiz()">Ulangi Kuis</button>
+    </div>
+  </div>
 
-        const questionText = document.getElementById("question-text");
-        const optionsContainer = document.getElementById("options-container");
-        const progressBar = document.getElementById("progress-bar");
-        const scoreDisplay = document.getElementById("score-display");
-        const currentQ = document.getElementById("current-q");
-        const totalQ = document.getElementById("total-q");
+  <script>
+    const kanjiData = [
+      { id: 1, type: 'noun-color', kanji: '色', reading: 'いろ', romaji: 'iro', meaning: 'Warna', sentence: '好きな色は青です。', sentenceRomaji: 'Suki na iro wa ao desu.', sentenceMeaning: 'Warna kesukaan saya adalah biru.' },
+      { id: 2, type: 'noun-color', kanji: '赤', reading: 'あか', romaji: 'aka', meaning: 'Merah', sentence: '赤いくつを買いました。', sentenceRomaji: 'Akai kutsu o kaimashita.', sentenceMeaning: 'Saya membeli sepatu merah.' },
+      { id: 3, type: 'noun-color', kanji: '青', reading: 'あお', romaji: 'ao', meaning: 'Biru', sentence: '空がとても青いです。', sentenceRomaji: 'Sora ga totemo aoi desu.', sentenceMeaning: 'Langit sangat biru.' },
+      { id: 4, type: 'noun-color', kanji: '黒', reading: 'くろ', romaji: 'kuro', meaning: 'Hitam', sentence: '黒いペンを貸してください。', sentenceRomaji: 'Kuroi pen o kashite kudasai.', sentenceMeaning: 'Tolong pinjamkan pulpen hitam.' },
+      { id: 5, type: 'noun-color', kanji: '白', reading: 'しろ', romaji: 'shiro', meaning: 'Putih', sentence: '白いシャツを着ています。', sentenceRomaji: 'Shiroi shatsu o kite imasu.', sentenceMeaning: 'Saya memakai kemeja putih.' },
+      { id: 6, type: 'noun-person', kanji: '女性', reading: 'じょせい', romaji: 'josei', meaning: 'Perempuan / Wanita', sentence: 'あちらの女性は親切です。', sentenceRomaji: 'Achira no josei wa shinsetsu desu.', sentenceMeaning: 'Wanita di sebelah sana ramah.' },
+      { id: 7, type: 'noun-person', kanji: '男性', reading: 'だんせい', romaji: 'dansei', meaning: 'Laki-laki / Pria', sentence: '背が高い男性がいます。', sentenceRomaji: 'Se ga takai dansei ga imasu.', sentenceMeaning: 'Ada pria yang berbadan tinggi.' },
+      { id: 8, type: 'adverb', kanji: '急に', reading: 'きゅうに', romaji: 'kyuu ni', meaning: 'Tiba-tiba', sentence: '急に雨が降り出しました。', sentenceRomaji: 'Kyuu ni ame ga furidashimashita.', sentenceMeaning: 'Tiba-tiba hujan mulai turun.' },
+      { id: 9, type: 'verb-suru', kanji: '営業する', reading: 'えいぎょうする', romaji: 'eigyou suru', meaning: 'Buka / Beroperasi (bisnis)', sentence: 'この店は夜10時まで営業しています。', sentenceRomaji: 'Kono mise wa yoru juuji made eigyou shite imasu.', sentenceMeaning: 'Toko ini beroperasi sampai jam 10 malam.' },
+      { id: 10, type: 'verb-suru', kanji: '案内する', reading: 'あんないする', romaji: 'annai suru', meaning: 'Memandu / Mengantar', sentence: '街を案内しましょうか。', sentenceRomaji: 'Machi o annai shimashou ka.', sentenceMeaning: 'Bagaimana kalau saya pandu keliling kota?' },
+      { id: 11, type: 'noun-business', kanji: '商品', reading: 'しょうひん', romaji: 'shouhin', meaning: 'Produk / Barang dagangan', sentence: '新しい商品を並べます。', sentenceRomaji: 'Atarashii shouhin o narabemasu.', sentenceMeaning: 'Menata produk-produk baru.' },
+      { id: 12, type: 'noun-business', kanji: '値段', reading: 'ねだん', romaji: 'nedan', meaning: 'Harga', sentence: 'この服の値段はいくらですか。', sentenceRomaji: 'Kono fuku no nedan wa ikura desu ka.', sentenceMeaning: 'Berapa harga baju ini?' },
+      { id: 13, type: 'noun-business', kanji: '価格', reading: 'かかく', romaji: 'kakaku', meaning: 'Harga', sentence: 'ガソリンの価格が上がりました。', sentenceRomaji: 'Gasorin no kakaku ga agarimashita.', sentenceMeaning: 'Harga bensin telah naik.' },
+      { id: 14, type: 'noun-business', kanji: '消費税', reading: 'しょうひぜい', romaji: 'shouhizei', meaning: 'Pajak konsumsi (PPN)', sentence: '日本の消費税は10％です。', sentenceRomaji: 'Nihon no shouhizei wa juuppasento desu.', sentenceMeaning: 'PPN di Jepang adalah 10%.' },
+      { id: 15, type: 'noun-business', kanji: '税別', reading: 'ぜいべつ', romaji: 'zeibetsu', meaning: 'Belum termasuk pajak', sentence: '表示価格は税別です。', sentenceRomaji: 'Hyouji kakaku wa zeibetsu desu.', sentenceMeaning: 'Harga yang tertera belum termasuk pajak.' },
+      { id: 16, type: 'noun-person', kanji: '店員', reading: 'てんいん', romaji: "ten'in", meaning: 'Pegawai toko / Pelayan', sentence: '店員に場所を聞きました。', sentenceRomaji: 'Ten\'in ni basho o kikimashita.', sentenceMeaning: 'Saya bertanya tempatnya kepada pegawai toko.' },
+      { id: 17, type: 'adj-na', kanji: '親切（な）', reading: 'しんせつ（な）', romaji: 'shinsetsu (na)', meaning: 'Ramah / Baik hati', sentence: '彼はとても親切な人です。', sentenceRomaji: 'Kare wa totemo shinsetsu na hito desu.', sentenceMeaning: 'Dia adalah orang yang sangat ramah.' },
+      { id: 18, type: 'adj-i', kanji: '重い', reading: 'おもい', romaji: 'omoi', meaning: 'Berat', sentence: 'この荷物はとても重いです。', sentenceRomaji: 'Kono nimotsu wa totemo omoi desu.', sentenceMeaning: 'Barang bawaan ini sangat berat.' },
+      { id: 19, type: 'adj-i', kanji: '軽い', reading: 'かるい', romaji: 'karui', meaning: 'Ringan', sentence: '新しいパソコンは軽くて便利です。', sentenceRomaji: 'Atarashii pasokon wa karuite benri desu.', sentenceMeaning: 'Laptop baru ini ringan dan praktis.' },
+      { id: 20, type: 'verb-godan', kanji: '変わる', reading: 'かわる', romaji: 'kawaru', meaning: 'Berubah / Berganti', sentence: '信号が赤から青に変わりました。', sentenceRomaji: 'Shingou ga aka kara ao ni kawarimashita.', sentenceMeaning: 'Lampu lalu lintas berubah dari merah ke biru.' },
+      { id: 21, type: 'noun-place', kanji: '市', reading: 'し', romaji: 'shi', meaning: 'Kota', sentence: '私は横浜市に住んでいます。', sentenceRomaji: 'Watashi wa Yokohama-shi ni sunde imasu.', sentenceMeaning: 'Saya tinggal di Kota Yokohama.' },
+      { id: 22, type: 'noun-business', kanji: '料金', reading: 'りょうきん', romaji: 'ryoukin', meaning: 'Biaya / Tarif', sentence: 'バスの料金を払います。', sentenceRomaji: 'Basu no ryoukin o haraimasu.', sentenceMeaning: 'Membayar tarif bus.' },
+      { id: 23, type: 'noun-place', kanji: '図書館', reading: 'としょかん', romaji: 'toshokan', meaning: 'Perpustakaan', sentence: '図書館で本を借ります。', sentenceRomaji: 'Toshokan de hon o karimasu.', sentenceMeaning: 'Meminjam buku di perpustakaan.' },
+      { id: 24, type: 'noun-general', kanji: '道具', reading: 'どうぐ', romaji: 'dougu', meaning: 'Alat / Perlengkapan', sentence: '料理の道具を揃えました。', sentenceRomaji: 'Ryouri no dougu o soroemashita.', sentenceMeaning: 'Menyiapkan peralatan memasak.' },
+      { id: 25, type: 'counter', kanji: '～点', reading: '～てん', romaji: '~ten', meaning: 'Point / Nilai / Skor', sentence: 'テストで100点を取りました。', sentenceRomaji: 'Tesuto de hyakuten o torimashita.', sentenceMeaning: 'Mendapat nilai 100 pada ujian.' },
+      { id: 26, type: 'adj-na', kanji: '必要（な）', reading: 'ひつよう（な）', romaji: 'hitsuyou (na)', meaning: 'Perlu / Membutuhkan', sentence: 'パスポートが必要です。', sentenceRomaji: 'Pasupooto ga hitsuyou desu.', sentenceMeaning: 'Membutuhkan paspor.' },
+      { id: 27, type: 'verb-ichidan', kanji: '借りる', reading: 'かりる', romaji: 'kariru', meaning: 'Meminjam', sentence: '友達から傘を借りました。', sentenceRomaji: 'Tomodachi kara kasa o karimashita.', sentenceMeaning: 'Saya meminjam payung dari teman.' },
+      { id: 28, type: 'verb-godan', kanji: '返す', reading: 'かえす', romaji: 'kaesu', meaning: 'Mengembalikan', sentence: '明日本を返します。', sentenceRomaji: 'Ashita hon o kaeshimasu.', sentenceMeaning: 'Saya akan mengembalikan buku besok.' },
+      { id: 29, type: 'verb-godan', kanji: '開く', reading: 'あく', romaji: 'aku', meaning: 'Terbuka / Buka', sentence: 'ドアが開きます。', sentenceRomaji: 'Doa ga akimasu.', sentenceMeaning: 'Pintu terbuka.' },
+      { id: 30, type: 'verb-godan', kanji: '閉まる', reading: 'しまる', romaji: 'shimaru', meaning: 'Tertutup / Tutup', sentence: 'デパートは8時に閉まります。', sentenceRomaji: 'Depaato wa hachiji ni shimarimasu.', sentenceMeaning: 'Department store tutup jam 8.' },
+      { id: 31, type: 'verb-suru', kanji: '利用する', reading: 'りようする', romaji: 'riyou suru', meaning: 'Menggunakan / Memanfaatkan', sentence: '毎日電車を利用しています。', sentenceRomaji: 'Mainichi densha o riyou shite imasu.', sentenceMeaning: 'Saya menggunakan kereta setiap hari.' },
+      { id: 32, type: 'noun-place', kanji: '外国', reading: 'がいこく', romaji: 'gaikoku', meaning: 'Luar negeri', sentence: '将来、外国へ行きたいです。', sentenceRomaji: 'Shourai, gaikoku e ikitai desu.', sentenceMeaning: 'Di masa depan, saya ingin pergi ke luar negeri.' },
+      { id: 33, type: 'noun-general', kanji: '情報', reading: 'じょうほう', romaji: 'jouhou', meaning: 'Informasi', sentence: 'インターネットで情報を探します。', sentenceRomaji: 'Intaanetto de jouhou o sagashimasu.', sentenceMeaning: 'Mencari informasi di internet.' },
+      { id: 34, type: 'verb-suru', kanji: '相談', reading: 'そうだん', romaji: 'soudan', meaning: 'Konsultasi / Diskusi', sentence: '先生に進路を相談します。', sentenceRomaji: 'Sensei ni shinro o soudan shimasu.', sentenceMeaning: 'Berkonsultasi dengan guru tentang jalur karir/pendidikan.' },
+      { id: 35, type: 'noun-general', kanji: '質問', reading: 'しつもん', romaji: 'shitsumon', meaning: 'Pertanyaan', sentence: '何か質問はありますか。', sentenceRomaji: 'Nanika shitsumon wa arimasu ka.', sentenceMeaning: 'Apakah ada pertanyaan?' },
+      { id: 36, type: 'noun-place', kanji: '窓口', reading: 'まどぐち', romaji: 'madoguchi', meaning: 'Loket / Tempat pelayanan', sentence: '窓口でチケットを買います。', sentenceRomaji: 'Madoguchi de chiketto o kaimasu.', sentenceMeaning: 'Membeli tiket di loket.' },
+      { id: 37, type: 'noun-place', kanji: '郵便局', reading: 'ゆうびんきょく', romaji: 'yuubinkyoku', meaning: 'Kantor pos', sentence: '郵便局で切手を買いました。', sentenceRomaji: 'Yuubinkyoku de kitte o kaimashita.', sentenceMeaning: 'Membeli perangko di kantor pos.' },
+      { id: 38, type: 'noun-place', kanji: '近所', reading: 'きんじょ', romaji: 'kinjo', meaning: 'Lingkungan sekitar / Tetangga', sentence: '近所に新しいスーパーができました。', sentenceRomaji: 'Kinjo ni atarashii suupaa ga dekimashita.', sentenceMeaning: 'Supermarket baru telah dibangun di lingkungan sekitar.' },
+      { id: 39, type: 'noun-general', kanji: '自動', reading: 'じどう', romaji: 'jidou', meaning: 'Otomatis', sentence: 'このドアは自動です。', sentenceRomaji: 'Kono doa wa jidou desu.', sentenceMeaning: 'Pintu ini otomatis.' },
+      { id: 40, type: 'verb-godan', kanji: '洗う', reading: 'あらう', romaji: 'arau', meaning: 'Mencuci', sentence: 'ご飯の前に手を洗います。', sentenceRomaji: 'Gohan no mae ni te o araimasu.', sentenceMeaning: 'Mencuci tangan sebelum makan.' },
+      { id: 41, type: 'verb-suru', kanji: '入力する', reading: 'にゅうりょくする', romaji: 'nyuuryoku suru', meaning: 'Menginput / Memasukkan data', sentence: 'パスワードを入力してください。', sentenceRomaji: 'Pasuwaado o nyuuryoku shite kudasai.', sentenceMeaning: 'Silakan masukkan kata sandi Anda.' }
+    ];
 
-        const modal = document.getElementById("explanation-modal");
-        const modalHeader = document.getElementById("modal-header");
-        const modalIcon = document.getElementById("modal-icon");
-        const modalTitle = document.getElementById("modal-title");
-        const modalKanji = document.getElementById("modal-kanji");
-        const modalReading = document.getElementById("modal-reading");
-        const modalMeaning = document.getElementById("modal-meaning");
-        const modalExplanation = document.getElementById("modal-explanation");
-        const modalExampleJp = document.getElementById("modal-example-jp");
-        const modalExampleId = document.getElementById("modal-example-id");
-        const nextBtn = document.getElementById("next-btn");
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let shuffledQuestions = [];
 
-        document.getElementById("start-btn").addEventListener("click", startQuiz);
-        document.getElementById("restart-btn").addEventListener("click", startQuiz);
-        nextBtn.addEventListener("click", handleNextQuestion);
+    function shuffleArray(array) {
+      return [...array].sort(() => Math.random() - 0.5);
+    }
 
-        function shuffle(array) {
-            return array.sort(() => Math.random() - 0.5);
-        }
+    function initQuiz() {
+      shuffledQuestions = shuffleArray(kanjiData);
+      currentQuestionIndex = 0;
+      score = 0;
+      document.getElementById('quiz-view').style.display = 'block';
+      document.getElementById('result-view').style.display = 'none';
+      showQuestion();
+    }
 
-        function generateQuizData() {
-            let shuffled = shuffle([...vocabularyList]);
-            return shuffled.map((item) => {
-                let distractors = vocabularyList.filter(v => v.kanji !== item.kanji);
-                let selectedDistractors = shuffle(distractors).slice(0, 3);
-                
-                let options = shuffle([item, ...selectedDistractors]);
-                return {
-                    target: item,
-                    options: options
-                };
-            });
-        }
+    function getDistractors(target) {
+      // Prioritaskan dari jenis tata bahasa / pola bunyi yang sama
+      let sameType = kanjiData.filter(item => item.id !== target.id && item.type === target.type);
+      
+      // Jika kurang dari 3, ambil item acak lainnya
+      if (sameType.length < 3) {
+        let others = kanjiData.filter(item => item.id !== target.id && item.type !== target.type);
+        sameType = sameType.concat(shuffleArray(others));
+      }
 
-        function startQuiz() {
-            questions = generateQuizData();
-            currentIndex = 0;
-            score = 0;
-            
-            scoreDisplay.textContent = "0";
-            totalQ.textContent = questions.length;
+      let selectedDistractors = shuffleArray(sameType).slice(0, 3);
+      let options = [target, ...selectedDistractors];
+      return shuffleArray(options);
+    }
 
-            startCard.classList.add("hidden");
-            resultCard.classList.add("hidden");
-            quizCard.classList.remove("hidden");
-            quizStats.classList.remove("hidden");
-            quizStats.classList.add("flex");
+    function showQuestion() {
+      const q = shuffledQuestions[currentQuestionIndex];
+      
+      // UI Reset
+      document.getElementById('feedback-box').style.display = 'none';
+      document.getElementById('next-btn').style.display = 'none';
+      
+      // Update Header & Progress
+      document.getElementById('question-count').textContent = `Soal ${currentQuestionIndex + 1} / ${shuffledQuestions.length}`;
+      const progressPercent = ((currentQuestionIndex) / shuffledQuestions.length) * 100;
+      document.getElementById('progress-bar').style.width = `${progressPercent}%`;
 
-            showQuestion();
-        }
+      // Set Kanji & Hint
+      document.getElementById('kanji-target').textContent = q.kanji;
 
-        function showQuestion() {
-            const current = questions[currentIndex];
-            currentQ.textContent = currentIndex + 1;
-            progressBar.style.width = `${((currentIndex) / questions.length) * 100}%`;
-            
-            questionText.textContent = current.target.kanji;
-            optionsContainer.innerHTML = "";
+      // Generasi Opsi Jawaban
+      const options = getDistractors(q);
+      const optionsContainer = document.getElementById('options-container');
+      optionsContainer.innerHTML = '';
 
-            const labels = ["A", "B", "C", "D"];
-            current.options.forEach((opt, idx) => {
-                const btn = document.createElement("button");
-                btn.className = "w-full bg-slate-800 hover:bg-slate-700/80 border border-slate-700 p-4 rounded-xl text-left transition duration-150 flex items-center space-x-3 group";
-                btn.onclick = () => selectAnswer(opt, current.target);
+      options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.textContent = opt.reading;
+        btn.onclick = () => checkAnswer(opt, q, btn);
+        optionsContainer.appendChild(btn);
+      });
+    }
 
-                btn.innerHTML = `
-                    <span class="w-8 h-8 rounded-lg bg-slate-900 border border-slate-700 text-slate-400 group-hover:text-white font-bold flex items-center justify-center text-sm flex-shrink-0">${labels[idx]}</span>
-                    <div class="flex-grow">
-                        <div class="font-jp text-indigo-300 font-semibold text-base">${opt.hiragana} <span class="text-xs text-slate-400 font-normal">(${opt.romaji})</span></div>
-                        <div class="text-slate-100 text-sm font-medium">${opt.meaning}</div>
-                    </div>
-                `;
-                optionsContainer.appendChild(btn);
-            });
-        }
+    function checkAnswer(selectedOpt, targetOpt, selectedBtn) {
+      const allButtons = document.querySelectorAll('.option-btn');
+      allButtons.forEach(btn => btn.disabled = true);
 
-        function selectAnswer(selected, target) {
-            const isCorrect = selected.kanji === target.kanji;
+      const isCorrect = selectedOpt.id === targetOpt.id;
+      const feedbackBox = document.getElementById('feedback-box');
+      const feedbackTitle = document.getElementById('feedback-title');
+      const feedbackDetail = document.getElementById('feedback-detail');
 
-            if (isCorrect) {
-                score++;
-                scoreDisplay.textContent = score;
-                modalHeader.className = "flex items-center space-x-3 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400";
-                modalIcon.className = "w-8 h-8 rounded-full flex items-center justify-center font-bold text-lg bg-emerald-500 text-slate-950";
-                modalIcon.textContent = "✓";
-                modalTitle.textContent = "Jawaban Benar!";
-            } else {
-                modalHeader.className = "flex items-center space-x-3 p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400";
-                modalIcon.className = "w-8 h-8 rounded-full flex items-center justify-center font-bold text-lg bg-rose-500 text-slate-950";
-                modalIcon.textContent = "✕";
-                modalTitle.textContent = "Jawaban Salah!";
-            }
+      if (isCorrect) {
+        score++;
+        selectedBtn.classList.add('correct');
+        feedbackTitle.textContent = '✓ Benar!';
+        feedbackTitle.className = 'feedback-title correct';
+      } else {
+        selectedBtn.classList.add('wrong');
+        feedbackTitle.textContent = '✕ Salah!';
+        feedbackTitle.className = 'feedback-title wrong';
+        
+        // Highlight jawaban yang benar
+        allButtons.forEach(btn => {
+          if (btn.textContent === targetOpt.reading) {
+            btn.classList.add('correct');
+          }
+        });
+      }
 
-            modalKanji.textContent = target.kanji;
-            modalReading.textContent = `${target.hiragana} (${target.romaji})`;
-            modalMeaning.textContent = target.meaning;
-            modalExplanation.textContent = target.explanation;
-            modalExampleJp.textContent = target.exampleJp;
-            modalExampleId.textContent = target.exampleId;
+      // Tampilkan detail penjelasan
+      feedbackDetail.innerHTML = `
+        <div style="font-weight: 600; margin-bottom: 8px;">
+          ${targetOpt.kanji} (${targetOpt.reading}) = ${targetOpt.meaning}
+        </div>
+        <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 2px;">Contoh Kalimat:</div>
+        <div class="sentence-jp">${targetOpt.sentence}</div>
+        <div class="sentence-romaji">${targetOpt.sentenceRomaji}</div>
+        <div class="sentence-id">${targetOpt.sentenceMeaning}</div>
+      `;
 
-            modal.classList.remove("hidden");
-        }
+      feedbackBox.style.display = 'block';
+      document.getElementById('next-btn').style.display = 'block';
+    }
 
-        function handleNextQuestion() {
-            modal.classList.add("hidden");
-            currentIndex++;
+    function nextQuestion() {
+      currentQuestionIndex++;
+      if (currentQuestionIndex < shuffledQuestions.length) {
+        showQuestion();
+      } else {
+        showResult();
+      }
+    }
 
-            if (currentIndex < questions.length) {
-                showQuestion();
-            } else {
-                showResult();
-            }
-        }
+    function showResult() {
+      document.getElementById('progress-bar').style.width = '100%';
+      document.getElementById('quiz-view').style.display = 'none';
+      document.getElementById('result-view').style.display = 'block';
 
-        function showResult() {
-            quizCard.classList.add("hidden");
-            quizStats.classList.add("hidden");
-            resultCard.classList.remove("hidden");
+      const total = shuffledQuestions.length;
+      const percentage = Math.round((score / total) * 100);
 
-            const finalScoreElem = document.getElementById("final-score");
-            const finalAccElem = document.getElementById("final-acc");
+      document.getElementById('final-score').textContent = `${score}/${total}`;
+      document.getElementById('final-percentage').textContent = `${percentage}%`;
 
-            finalScoreElem.textContent = `${score} / ${questions.length}`;
-            const percentage = Math.round((score / questions.length) * 100);
-            finalAccElem.textContent = `${percentage}%`;
-        }
-    </script>
+      const msg = document.getElementById('result-message');
+      if (percentage >= 80) {
+        msg.textContent = 'Sangat Luar Biasa! Pemahaman Kanji Anda sangat baik.';
+        msg.style.color = 'var(--correct)';
+      } else if (percentage >= 60) {
+        msg.textContent = 'Bagus! Pertahankan dan terus berlatih.';
+        msg.style.color = 'var(--primary)';
+      } else {
+        msg.textContent = 'Jangan menyerah! Ayo ulas kembali dan coba lagi.';
+        msg.style.color = 'var(--wrong)';
+      }
+    }
+
+    function restartQuiz() {
+      initQuiz();
+    }
+
+    // Jalankan Kuis Pertama Kali
+    initQuiz();
+  </script>
 </body>
 </html>
